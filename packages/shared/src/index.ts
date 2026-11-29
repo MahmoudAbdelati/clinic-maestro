@@ -4,3 +4,4 @@ export {
   INVALID_EGYPTIAN_MOBILE,
   type EgyptianMobile,
 } from "./egyptian-mobile.js";
+const unusedTestVariable = 1;
