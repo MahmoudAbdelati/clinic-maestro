@@ -12,9 +12,10 @@ permissions:
   contents: read
 
 # A new push to the same PR cancels the older, now useless run.
+# Runs on main are never cancelled: every merge commit must get its own result.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -55,3 +56,7 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # API end-to-end tests (Supertest). Permission and clinic-isolation tests will live here.
+      - name: API e2e tests
+        run: pnpm --filter @clinic/api test:e2e
