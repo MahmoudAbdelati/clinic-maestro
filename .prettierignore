@@ -1,0 +1,5 @@
+# Prettier already skips everything in .gitignore (node_modules, dist, .next, ...).
+# Extra files it must not touch:
+
+# Written by pnpm, never by hand
+pnpm-lock.yaml

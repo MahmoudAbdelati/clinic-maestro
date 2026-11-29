@@ -33,9 +33,7 @@ function normalizeMobileInput(raw: string): string {
 export const egyptianMobileSchema = z
   .string()
   .transform(normalizeMobileInput)
-  .pipe(
-    z.string().regex(EGYPTIAN_MOBILE_PATTERN, { error: INVALID_EGYPTIAN_MOBILE }),
-  )
+  .pipe(z.string().regex(EGYPTIAN_MOBILE_PATTERN, { error: INVALID_EGYPTIAN_MOBILE }))
   .transform((local) => `+20${local.slice(1)}`);
 
 export type EgyptianMobile = z.output<typeof egyptianMobileSchema>;
