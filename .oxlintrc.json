@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "env": {
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.next/**",
+    "**/coverage/**",
+    "**/node_modules/**",
+    "**/next-env.d.ts"
+  ],
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-explicit-any": "error",
+    "eslint/no-unused-vars": "error",
+    "import/no-cycle": "error",
+    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }]
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/**"],
+      "plugins": ["react", "nextjs", "jsx-a11y"],
+      "env": { "browser": true },
+      "rules": {
+        "react/react-in-jsx-scope": "off",
+        "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+      }
+    },
+    {
+      "files": ["apps/api/**", "packages/**"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.spec.ts", "**/*.e2e-spec.ts"],
+      "plugins": ["vitest"]
+    }
+  ]
+}
