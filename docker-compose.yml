@@ -1,0 +1,49 @@
+# Local databases for development and tests. Production uses Neon, not Docker.
+# Start:  docker compose up -d --wait   (waits until both databases are healthy)
+# Stop:   docker compose down           (keeps dev data; add -v to delete it)
+# Values come from .env (copy it from .env.example first). ":?" stops with an error if one is missing.
+name: clinic-maestro
+
+services:
+  # Dev database: data survives restarts in the "db-data" volume.
+  db:
+    # Pinned version (not "latest"): Neon's default is Postgres 18, so dev matches production.
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set it in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set it in .env}
+    ports:
+      # 127.0.0.1 = only this PC can connect, not other devices on your Wi-Fi.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql (older tutorials use .../data).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # $$ = a literal $ for the shell inside the container (Compose would replace a single $).
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Test database: tmpfs = stored in memory, so it starts empty every time. Fast, and tests
+  # can never touch dev data.
+  db-test:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set it in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: clinic_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
