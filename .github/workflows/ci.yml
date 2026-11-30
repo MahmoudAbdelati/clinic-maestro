@@ -24,10 +24,22 @@ jobs:
     timeout-minutes: 15
     steps:
       # Actions are pinned to a full commit SHA (not a tag), because a tag can be moved
-      # to different code. Dependabot (Day 7) will keep these up to date.
+      # to different code. Dependabot (.github/dependabot.yml) keeps these up to date.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Security: fail if any .env file is tracked by Git (only .env.example may be).
+      # .gitignore stops new ones, but "git add -f" or an old commit can still sneak one in.
+      - name: No tracked .env files
+        run: |
+          tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::These .env files are tracked by Git. Remove them with 'git rm --cached <file>' and rotate any secret inside:"
+            echo "$tracked"
+            exit 1
+          fi
+          echo "No tracked .env files."
 
       # Installs pnpm at the version in package.json "packageManager".
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -40,6 +52,14 @@ jobs:
 
       # --frozen-lockfile: fail if package.json and pnpm-lock.yaml disagree.
       - run: pnpm install --frozen-lockfile
+
+      # Security: fail on any known high or critical advisory in our dependencies.
+      # Fix with "pnpm update <pkg>" or wait for the Dependabot security PR.
+      # No fix released yet? Add "--ignore <GHSA-id>" for that one advisory, with a comment
+      # saying why, and remove it once a fix ships. Never delete this step.
+      # Needs the npm registry: if the step fails with a network error, re-run the job.
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
 
       - name: Format check
         run: pnpm format:check

@@ -38,6 +38,19 @@ Desktop layouts will be designed later (mobile first).
 
 Next.js · NestJS · PostgreSQL + Prisma · Turborepo + pnpm · free-tier hosting (Vercel, Render, Neon)
 
+## Run it locally
+
+Needs Node 26 (`.nvmrc`), pnpm and Docker Desktop.
+
+```bash
+pnpm install
+cp -n .env.example .env       # local settings; .env is never committed
+docker compose up -d --wait   # Postgres: dev DB on :5432, test DB on :5433
+pnpm dev                      # web on :3000, api on :4000
+```
+
+Stop the databases with `docker compose down` (dev data is kept; `down -v` deletes it).
+
 ## Data
 
 Demo data is fake. This project never uses real patient data.

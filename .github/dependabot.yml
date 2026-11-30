@@ -1,0 +1,44 @@
+# Dependabot: opens pull requests that update our dependencies.
+# Security updates (for known advisories) are separate: they are turned on in the repo
+# settings and are not limited by the cooldown below.
+# Docs: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  # npm packages (pnpm uses the "npm" ecosystem). One entry covers the whole
+  # workspace: Dependabot reads pnpm-workspace.yaml and pnpm-lock.yaml at the root.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: friday # Friday = weekly review day, no feature code.
+    # Wait a few days before taking a brand-new version: most bad or hijacked
+    # releases are found and pulled within days.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope # -> "chore(deps): ..." / "chore(deps-dev): ..."
+    labels: [chore]
+    groups:
+      # Minor + patch updates land as one PR, so 20 small bumps don't mean 20 PRs.
+      # Major updates stay one PR each: they can break things and need reading.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # GitHub Actions in .github/workflows. Our actions are pinned by commit SHA;
+  # Dependabot moves the SHA and the "# vX.Y.Z" comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: friday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    labels: [chore]
+    groups:
+      actions:
+        patterns: ["*"]
