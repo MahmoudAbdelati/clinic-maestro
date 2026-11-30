@@ -22,7 +22,9 @@ services:
       - db-data:/var/lib/postgresql
     healthcheck:
       # $$ = a literal $ for the shell inside the container (Compose would replace a single $).
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # -h 127.0.0.1: on first start Postgres runs a temporary setup server that only listens on
+      # a local socket, then restarts. Asking over the network means only the real server answers.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -40,7 +42,8 @@ services:
     tmpfs:
       - /var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # Same check as "db". Matters most here: tmpfs means the setup server runs on every start.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10

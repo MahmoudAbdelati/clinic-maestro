@@ -55,6 +55,9 @@ jobs:
 
       # Security: fail on any known high or critical advisory in our dependencies.
       # Fix with "pnpm update <pkg>" or wait for the Dependabot security PR.
+      # No fix released yet? Add "--ignore <GHSA-id>" for that one advisory, with a comment
+      # saying why, and remove it once a fix ships. Never delete this step.
+      # Needs the npm registry: if the step fails with a network error, re-run the job.
       - name: Dependency audit
         run: pnpm audit --audit-level=high
 
