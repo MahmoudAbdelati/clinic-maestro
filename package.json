@@ -26,6 +26,7 @@
   },
   "packageManager": "pnpm@12.21.0",
   "devDependencies": {
+    "lodash": "4.17.20",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.1",
