@@ -21,6 +21,9 @@ describe("GET /health (e2e)", () => {
     await app.close();
   });
 
+  // T4 can't fail yet: there is no auth guard. When the global permission
+  // guard lands (issue #17), this test must run WITH the guard on (same
+  // AppModule / APP_GUARD as production), so it proves /health stays public.
   it("T1 + T4: answers 200 with status ok, with no login and no cookie", async () => {
     const res = await request(app.getHttpServer()).get("/health").expect(200);
     expect(res.body.status).toBe("ok");
