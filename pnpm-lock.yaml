@@ -214,7 +214,7 @@ importers:
         version: 12.0.15(@types/node@26.6.6)(prettier@3.10.1)
       '@nestjs/schematics':
         specifier: ^12.0.0
-        version: 12.0.16(chokidar@5.0.0)(prettier@3.10.1)(typescript@6.0.3)
+        version: 12.0.16(chokidar@5.0.0)(prettier@3.10.1)(typescript@7.0.2)
       '@nestjs/testing':
         specifier: ^12.0.1
         version: 12.6.0(@nestjs/common@12.6.0(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.0)(@nestjs/platform-express@12.6.0)
@@ -237,8 +237,8 @@ importers:
         specifier: ^7.0.0
         version: 7.3.2
       typescript:
-        specifier: ^6.0.2
-        version: 6.0.3
+        specifier: ^7.0.2
+        version: 7.0.2
       vite:
         specifier: ^8.0.0
         version: 8.3.8(@types/node@26.6.6)(jiti@2.7.0)
@@ -277,8 +277,8 @@ importers:
         specifier: 4.3.3
         version: 4.3.3
       typescript:
-        specifier: ^6.0.2
-        version: 6.0.3
+        specifier: ^7.0.2
+        version: 7.0.2
 
   packages/shared:
     dependencies:
@@ -2977,6 +2977,19 @@ snapshots:
       jsonc-parser: 3.3.1
       pluralize: 8.0.0
       typescript: 6.0.3
+    optionalDependencies:
+      prettier: 3.10.1
+    transitivePeerDependencies:
+      - chokidar
+
+  '@nestjs/schematics@12.0.16(chokidar@5.0.0)(prettier@3.10.1)(typescript@7.0.2)':
+    dependencies:
+      '@angular-devkit/core': 22.2.7(chokidar@5.0.0)
+      '@angular-devkit/schematics': 22.2.7(chokidar@5.0.0)
+      comment-json: 5.0.0
+      jsonc-parser: 3.3.1
+      pluralize: 8.0.0
+      typescript: 7.0.2
     optionalDependencies:
       prettier: 3.10.1
     transitivePeerDependencies:
