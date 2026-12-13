@@ -20,6 +20,11 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
         // pg's default is 0 = wait forever for a connection. Give up after 5 s,
         // the same limit as /health/db (Neon may need a few seconds to wake up).
         connectionTimeoutMillis: 5_000,
+        // Postgres itself cancels any query that runs longer than 5 s, which frees
+        // its pool connection. Without it, a hung query keeps the connection busy
+        // even after we stop waiting, and ~10 of them (the pool size) block the
+        // whole API. Applies to every query: a slow report can raise it locally.
+        statement_timeout: 5_000,
       }),
     });
   }
