@@ -16,7 +16,8 @@
     "**/.next/**",
     "**/coverage/**",
     "**/node_modules/**",
-    "**/next-env.d.ts"
+    "**/next-env.d.ts",
+    "**/src/generated/**"
   ],
   "rules": {
     "typescript/no-floating-promises": "error",
@@ -24,7 +25,23 @@
     "typescript/no-explicit-any": "error",
     "eslint/no-unused-vars": "error",
     "import/no-cycle": "error",
-    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }]
+    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }],
+    "eslint/no-restricted-properties": [
+      "error",
+      {
+        "property": "$queryRawUnsafe",
+        "message": "Builds SQL from a string (SQL injection risk). Use the tagged template prisma.$queryRaw`...` instead."
+      },
+      {
+        "property": "$executeRawUnsafe",
+        "message": "Builds SQL from a string (SQL injection risk). Use the tagged template prisma.$executeRaw`...` instead."
+      },
+      {
+        "object": "Prisma",
+        "property": "raw",
+        "message": "Prisma.raw() inserts text into SQL without escaping (SQL injection risk). Use Prisma.sql`...` instead."
+      }
+    ]
   },
   "overrides": [
     {
