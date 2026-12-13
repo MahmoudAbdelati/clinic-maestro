@@ -2,6 +2,13 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# Force a patched version of a package that a dependency pins too low.
+# effect: @prisma/config 7.10.1 pins effect 3.20.0, which has a high ReDoS advisory
+# (GHSA-7589-6fvf-x4pw, fixed in 3.22.1). Same major version, so it stays compatible.
+# Remove this once Prisma ships a version that depends on effect >= 3.22.1.
+overrides:
+  "@prisma/config>effect": "^3.22.1"
+
 # pnpm 12 blocks dependency install scripts unless listed here.
 # Moved from apps/web (create-next-app wrote it there). false = don't run the script:
 # sharp ships prebuilt binaries, and unrs-resolver is only used by ESLint plugins.
