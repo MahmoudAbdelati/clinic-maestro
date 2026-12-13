@@ -46,8 +46,13 @@ Needs Node 26 (`.nvmrc`), pnpm and Docker Desktop.
 pnpm install
 cp -n .env.example .env       # local settings; .env is never committed
 docker compose up -d --wait   # Postgres: dev DB on :5432, test DB on :5433
+pnpm --filter @clinic/api db:deploy   # create the tables from the committed migrations
 pnpm dev                      # web on :3000, api on :4000
 ```
+
+Check it: `http://localhost:4000/health` (the API is running) and `http://localhost:4000/health/db` (it can reach the database).
+
+Changed `apps/api/prisma/schema.prisma`? Run `pnpm --filter @clinic/api db:migrate --name <what-changed>` (writes and applies a new migration), then `pnpm --filter @clinic/api db:generate`.
 
 Stop the databases with `docker compose down` (dev data is kept; `down -v` deletes it).
 
