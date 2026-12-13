@@ -1,0 +1,33 @@
+// Database schema: one place that describes the tables. Prisma turns it into
+// (1) SQL migrations (prisma migrate) and (2) a typed TypeScript client (prisma generate).
+
+generator client {
+  // Prisma 7 generator: writes plain TypeScript into our source tree (not node_modules).
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  // Our API is ESM with "module": "nodenext", so imports inside the client need ".js".
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  // No url here in Prisma 7: it lives in prisma.config.ts (for the CLI)
+  // and in PrismaService (for the running app, via the pg adapter).
+  provider = "postgresql"
+}
+
+// First tiny model, so the migration workflow can be tried end to end.
+// Day 10 grows it into the full multi-tenant schema (Branch, User, Membership, ...).
+model Organization {
+  // uuid(7): time-ordered IDs, index-friendly and not guessable like 1, 2, 3.
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  // Timestamptz: stores the exact moment (UTC), never a "local time" that a
+  // server or clinic time zone could shift. Every DateTime uses it (decided Day 9).
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Tables and columns use snake_case in SQL; the TypeScript side stays camelCase.
+  @@map("organizations")
+}

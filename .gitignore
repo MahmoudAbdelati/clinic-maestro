@@ -25,3 +25,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Prisma client: generated from prisma/schema.prisma by "prisma generate", never edited by hand
+apps/api/src/generated/
