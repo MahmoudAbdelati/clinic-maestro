@@ -9,8 +9,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "lint": "oxlint --deny-warnings",
-    "lint:fix": "oxlint --fix",
+    "lint": "oxlint --deny-warnings --ignore-pattern \"**/lint-fixtures/**\"",
+    "lint:fix": "oxlint --fix --ignore-pattern \"**/lint-fixtures/**\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

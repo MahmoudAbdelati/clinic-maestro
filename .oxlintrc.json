@@ -37,9 +37,8 @@
         "message": "Builds SQL from a string (SQL injection risk). Use the tagged template prisma.$executeRaw`...` instead."
       },
       {
-        "object": "Prisma",
         "property": "raw",
-        "message": "Prisma.raw() inserts text into SQL without escaping (SQL injection risk). Use Prisma.sql`...` instead."
+        "message": "Prisma.raw() (under any import name) inserts text into SQL without escaping (SQL injection risk). Use Prisma.sql`...` instead. Need String.raw? Disable this line with a comment saying why."
       }
     ]
   },

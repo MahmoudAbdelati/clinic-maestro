@@ -17,6 +17,8 @@ export default defineConfig({
     globals: true,
     root: "./",
     include: ["**/*.e2e-spec.ts"],
+    // Applies the migrations to the test database before any test runs.
+    globalSetup: ["./test/global-setup.ts"],
     // The app under test reads DATABASE_URL, so point it at the test database.
     env: { DATABASE_URL: testDatabaseUrl },
   },
