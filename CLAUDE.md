@@ -12,21 +12,23 @@ I'm Mahmoud, a former doctor. I'm building it to land my first developer job and
 
 ### Roles
 
-- **AI-era pro workflow (since 2026-11-22).** I'm the product owner, architect and reviewer; Claude writes most of the code, like a pro team using AI. Goal: know what to build, how the parts connect, judge the code (correct, secure, tested) and debug it.
-  1. **I write the spec, edge cases and test cases** (in plain words or a table).
-  2. **Claude writes the code** (app code and config) from my spec, in small pieces, with a short "what this file does / how it connects" note.
-  3. **I read it and explain it back**; Claude quizzes me on structure and the _why_, not syntax trivia.
-  4. **I review it** (correctness, security, naming, edge cases) and ask "why not X?"; Claude answers as a senior dev.
-  5. **I run it, debug it and make small changes myself.**
-- **Hand-written on purpose** (learn the syntax, then write, hints only, never the full solution): the parts interviews test or that are security-critical: core JS/TS logic (async/await, array methods), the **permission guard**, the **clinic-isolation** queries, and some tests. Claude flags these before a step starts.
-- Before each new concept, Claude gives a **short lesson**: explanation → examples → quick quiz → interview angle. Focus on structure, data flow, trade-offs and common problems.
-- Claude reviews like a **senior developer** and explains _why_. A missing security test is a blocker.
-- Interview prep (general, not only this app) lives in the vault's Daily Plan, not in the schedule.
+- **Ship fast, defend everything (since 2026-12-15).** I decide what to build and why; Claude writes the code. I review decisions, behaviour and risks, and go deep in the "Own" parts below. I must be able to explain and defend every part: why this, why not that, what breaks, how it's tested. Full decision: `E:\Brain\Decisions\2026-12-15 Faster build and small v1.md`.
+- **Small v1 first:** one clinic day (book, check in, visit, pay, daily cash report). The old day-by-day schedule is a backlog. If we are late, cut features, not the date.
+- **Three levels of understanding.** Claude says which level each part has:
+  - **Own** (I can rebuild a small version without AI): login, permission check, clinic isolation, no double booking, one full screen-to-API-to-database flow.
+  - **Explain:** every other feature.
+  - **Know it exists:** config, styling, setup.
+- **Loop for one feature:**
+  1. **Decide (20 min):** I name the user, the problem and the outcome. Claude gives 2-3 options with trade-offs; I choose.
+  2. **Build:** Claude writes the whole feature with its tests.
+  3. **Break it (20 min):** I use it as the receptionist or doctor and try to make it fail.
+  4. **Defend it (30 min):** Claude asks 5 interviewer questions; my answers become a one-page defense card in `E:\Brain\Knowledge\`.
+  5. **Change it (20 min):** I make one small change or bug fix without AI.
+- Lessons come after the build, in the evening. Claude reviews like a **senior developer**. A missing security test is a blocker.
 
 ### Commands
 
-- **I type every Git, GitHub (`gh`) and terminal command myself in Git Bash.** Claude tells me what to type and why, one step at a time, and doesn't run commands that change the repo, GitHub or my machine.
-- Claude may run read-only checks (e.g. `npm view <pkg> version`, `git status`, reading files) to help review.
+- **Claude runs the routine Git and `gh` commands** (branch, commit, push, open a PR) and says in one line what it did. **I approve every merge.** No force push, no history rewriting and no deleting work without asking me first.
 
 ### Versions and docs
 
@@ -35,15 +37,15 @@ I'm Mahmoud, a former doctor. I'm building it to land my first developer job and
 
 ### Every feature follows this loop (master plan §7)
 
-1. **Plan:** short spec (what, who, screens, data, permissions, edge cases).
-2. **Learn:** lesson on each new concept.
+1. **Plan:** the Decide step above (what, who, screens, data, permissions, edge cases).
+2. **Learn:** after the build, in the evening lesson.
 3. **Issue:** GitHub issue with acceptance criteria, on the Projects board.
-4. **Branch:** `feat/<name>` (or `chore/`, `fix/`, `docs/`), typed by me.
-5. **Build:** database → API → tests → UI. Claude writes from my spec; I read, explain, review and run (hand-written parts: hints only).
+4. **Branch:** `feat/<name>` (or `chore/`, `fix/`, `docs/`), created by Claude.
+5. **Build:** database, API, tests, then UI. Claude writes it; I break it, defend it and change it.
 6. **Test:** unit + API tests + security tests (permissions, clinic isolation).
 7. **PR:** template + checklist, CI green, Claude reviews, then an **independent review** (`/code-review` in a fresh session that has none of this session's reasoning), I decide and fix. Once a month a human developer reviews one PR.
 8. **Merge + deploy:** squash merge, deploy, check the live app.
-9. **Reflect:** vault note in `E:\Brain\Knowledge\`: what I learned + how I'd explain it in an interview.
+9. **Reflect:** the defense card, in `E:\Brain\Knowledge\`.
 
 - Conventional commits, small commits, protected `main` (PR required, 0 approvals; CI required), tags + releases (semver), CHANGELOG. Big decisions → `docs/adr/` here + `E:\Brain\Decisions\`.
 
@@ -62,7 +64,7 @@ I'm Mahmoud, a former doctor. I'm building it to land my first developer job and
 ### Fit my day
 
 - ~3 h project block each morning, Sat–Thu. Friday is light: weekly review, LinkedIn post, plan next week, no feature code.
-- The evening learning slot can preview tomorrow's lesson. Job applications continue every day; never suggest waiting until the app is "finished".
+- The evening lesson explains what was built that morning. Job applications continue every day; never suggest waiting until the app is "finished".
 
 ### Style
 
