@@ -6,8 +6,12 @@ packages:
 # effect: @prisma/config 7.10.1 pins effect 3.20.0, which has a high ReDoS advisory
 # (GHSA-7589-6fvf-x4pw, fixed in 3.22.1). Same major version, so it stays compatible.
 # Remove this once Prisma ships a version that depends on effect >= 3.22.1.
+# mysql2: prisma 7.10.1 installs mysql2 3.24.4, which has a high SQL injection advisory
+# (GHSA-f763-mv98-7rv9, fixed in 3.25.0). This app uses PostgreSQL and never calls mysql2.
+# Remove this once Prisma ships a version that depends on mysql2 >= 3.25.0.
 overrides:
   "@prisma/config>effect": "^3.22.1"
+  "prisma>mysql2": "^3.25.0"
 
 # pnpm 12 blocks dependency install scripts unless listed here.
 # Moved from apps/web (create-next-app wrote it there). false = don't run the script:
