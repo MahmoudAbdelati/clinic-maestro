@@ -15,12 +15,12 @@ Clinics also name and shape their own roles, so the code must check **permission
 
 ## Decision
 
-1. **One shared database.** Every clinic-owned table has a required `organizationId`.
+1. **One shared database.** Every clinic-owned table has a required `organizationId`. Required matters: PostgreSQL skips a foreign key check when one of its columns is empty.
 2. **One `User` per person.** Working in a clinic is a `Membership` row, which holds the role and the status.
 3. **One role per person in each clinic.** An owner who is also a doctor gets one role with both sets of permissions.
 4. **The database refuses links between clinics.** `Membership` and `RolePermission` point to `Role` with two columns, `(organizationId, roleId)`, not only `roleId`. This is a composite foreign key.
-5. **Deletes are refused while a row is in use.** Staff who leave become `DISABLED`, so old records keep their author. Only a role's permission rows are deleted with it, because they are a part of the role.
-6. **Updates never spread to other tables** (`onUpdate: Restrict`). With Prisma's default, `Cascade`, moving a role to another clinic would silently move its members too.
+5. **Deletes are refused while a row is in use.** Staff who leave become `DISABLED`, so old records keep their author. This last part is a rule for the app: the database still allows deleting a membership row. Only a role's permission rows are deleted with it, because they are a part of the role.
+6. **Updates never spread to other tables** (`onUpdate: Restrict`). With Prisma 7's default, `Cascade` (seen in the SQL that 7.10.1 generates), moving a role to another clinic would silently move its members too.
 7. **Emails are stored in lowercase**, checked by the database. Prisma's schema can't describe this rule, so it is written by hand in the migration.
 
 ## Options considered

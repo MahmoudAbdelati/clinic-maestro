@@ -89,7 +89,9 @@ model RolePermission {
 
 enum MembershipStatus {
   ACTIVE
-  DISABLED // Staff who left. Never deleted, so old records keep their author.
+  // Staff who left. The app must disable a membership, not delete it, so old records keep
+  // their author. The database does not enforce this yet: deleting the row is still possible.
+  DISABLED
 }
 
 // One person works in one clinic with one role. The role is here, not on User,

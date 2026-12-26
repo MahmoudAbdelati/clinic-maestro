@@ -245,6 +245,7 @@ describe("multi-tenant schema (e2e)", () => {
         SELECT c.conname AS name, EXISTS (
           SELECT 1 FROM pg_index i
           WHERE i.indrelid = c.conrelid AND i.indisvalid AND i.indpred IS NULL
+            AND i.indnkeyatts >= cardinality(c.conkey)
             AND (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @> c.conkey
         ) AS covered
         FROM pg_constraint c
@@ -252,6 +253,19 @@ describe("multi-tenant schema (e2e)", () => {
       // Guards against a query that finds nothing and passes for the wrong reason.
       expect(links.length).toBeGreaterThanOrEqual(5);
       expect(links.filter((link) => !link.covered)).toEqual([]);
+    });
+
+    // Postgres skips a foreign key check when one of its columns is empty, so an optional
+    // column would switch off the clinic rule. A later link that is optional on purpose
+    // needs its own exception here, with the reason.
+    it("T15 (security): no foreign key column can be empty", async () => {
+      const columns = await prisma.$queryRaw<{ name: string; required: boolean }[]>`
+        SELECT c.conname || '.' || a.attname AS name, a.attnotnull AS required
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+        WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace`;
+      expect(columns.length).toBeGreaterThanOrEqual(7);
+      expect(columns.filter((column) => !column.required)).toEqual([]);
     });
 
     // Nobody has to remember to set the status of a new member.
