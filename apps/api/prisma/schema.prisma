@@ -17,17 +17,101 @@ datasource db {
   provider = "postgresql"
 }
 
-// First tiny model, so the migration workflow can be tried end to end.
-// Day 10 grows it into the full multi-tenant schema (Branch, User, Membership, ...).
+// Rules for every model:
+// - uuid(7): time-ordered IDs, index-friendly and not guessable like 1, 2, 3.
+// - Timestamptz: stores the exact moment (UTC), never a "local time" that a server or
+//   clinic time zone could shift. Every DateTime uses it.
+// - Tables and columns use snake_case in SQL; the TypeScript side stays camelCase.
+// - Every clinic-owned table has a required organizationId (docs/adr/0002-multi-tenancy.md).
+// - onUpdate: Restrict on every relation. Prisma's default (Cascade) would let one update
+//   move a role to another clinic and silently take its members along.
+
+// One clinic (the "tenant"). Many clinics share this database.
 model Organization {
-  // uuid(7): time-ordered IDs, index-friendly and not guessable like 1, 2, 3.
   id        String   @id @default(uuid(7)) @db.Uuid
   name      String
-  // Timestamptz: stores the exact moment (UTC), never a "local time" that a
-  // server or clinic time zone could shift. Every DateTime uses it (decided Day 9).
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  // Tables and columns use snake_case in SQL; the TypeScript side stays camelCase.
+  roles       Role[]
+  memberships Membership[]
+
   @@map("organizations")
+}
+
+// One person with one login for all their clinics. Not clinic-owned, so no organizationId.
+model User {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  // Always lowercase. The database checks it with users_email_lowercase, a CHECK rule
+  // written by hand in the migration, because Prisma's schema can't describe CHECKs.
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships Membership[]
+
+  @@map("users")
+}
+
+// One role in one clinic, e.g. "Doctor" in Nile clinic. Each clinic has its own roles.
+model Role {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  permissions  RolePermission[]
+  memberships  Membership[]
+
+  // id alone is already unique. This pair exists so other tables can point at
+  // (organizationId, id) together: a foreign key may only point at a unique pair.
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+  @@map("roles")
+}
+
+// One permission given to one role. The list of valid names will live in packages/shared (#12).
+model RolePermission {
+  organizationId String @map("organization_id") @db.Uuid
+  roleId         String @map("role_id") @db.Uuid
+  permission     String
+
+  // Two columns: the role must exist AND belong to the same clinic.
+  // Cascade: these rows are a part of the role and mean nothing without it.
+  role Role @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([organizationId, roleId, permission])
+  @@map("role_permissions")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  DISABLED // Staff who left. Never deleted, so old records keep their author.
+}
+
+// One person works in one clinic with one role. The role is here, not on User,
+// because the same person can have a different role in each clinic.
+model Membership {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  roleId         String           @map("role_id") @db.Uuid
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Restrict: a clinic, user or role can't be deleted while a membership uses it.
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  // Two columns: the database refuses a role that belongs to another clinic.
+  role         Role         @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  // One membership per person per clinic. Also the index for "which clinics is this user in?".
+  @@unique([userId, organizationId])
+  // Postgres doesn't index foreign keys by itself. This one serves organization and role.
+  @@index([organizationId, roleId])
+  @@map("memberships")
 }
