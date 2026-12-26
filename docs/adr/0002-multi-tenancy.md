@@ -1,0 +1,50 @@
+# ADR 0002: Many clinics in one database
+
+- **Status:** accepted
+- **Date:** 2026-12-26
+- **Issue:** [#10](https://github.com/MahmoudAbdelati/clinic-maestro/issues/10)
+- **Diagram:** [database.md](../database.md)
+
+An ADR (architecture decision record) is a short note about one big decision: why we made it, what else we considered and what we lose.
+
+## Context
+
+Clinic Maestro serves many clinics. One person can work in several of them, with a different role in each: owner of one clinic, only a doctor in another. No clinic may ever see or use another clinic's data.
+
+Clinics also name and shape their own roles, so the code must check **permissions** (`patients.view`), never role names ("Doctor").
+
+## Decision
+
+1. **One shared database.** Every clinic-owned table has a required `organizationId`.
+2. **One `User` per person.** Working in a clinic is a `Membership` row, which holds the role and the status.
+3. **One role per person in each clinic.** An owner who is also a doctor gets one role with both sets of permissions.
+4. **The database refuses links between clinics.** `Membership` and `RolePermission` point to `Role` with two columns, `(organizationId, roleId)`, not only `roleId`. This is a composite foreign key.
+5. **Deletes are refused while a row is in use.** Staff who leave become `DISABLED`, so old records keep their author. Only a role's permission rows are deleted with it, because they are a part of the role.
+6. **Updates never spread to other tables** (`onUpdate: Restrict`). With Prisma's default, `Cascade`, moving a role to another clinic would silently move its members too.
+7. **Emails are stored in lowercase**, checked by the database. Prisma's schema can't describe this rule, so it is written by hand in the migration.
+
+## Options considered
+
+| Option                                                               | Why not                                                                                       |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| A. A fixed `role` value on `Membership`                              | Clinics can't make their own roles, and changing it later needs a data migration              |
+| **B. `Role` + `RolePermission` tables per clinic (chosen)**          |                                                                                               |
+| C. Everything at once (branches, settings, permission table, tokens) | Nothing uses those tables yet, so their columns would be guesses. They come with their issues |
+| Several roles per person                                             | One more table, and you must add up all the roles to know what someone can do                 |
+
+## What we lose
+
+- **Combined roles need care.** A new permission for "Doctor" must also be added to "Owner-doctor". If mixed jobs turn out to be common, we can add a membership-role table and copy the existing roles into it.
+- **Wrong links are blocked, wrong reading is not.** A query that forgets `organizationId` still returns every clinic's rows. That is issue #18, which also decides when to add Row-Level Security (PostgreSQL itself hides other clinics' rows).
+- **`RolePermission` accepts any text as a permission.** The list of valid names comes with #12.
+- **Really deleting a clinic takes several steps**, on purpose.
+
+## How it is tested
+
+`apps/api/test/tenant-schema.e2e-spec.ts` runs against a real PostgreSQL. Each "refused" test checks the name of the rule that refused the row.
+
+## Sources
+
+- [PostgreSQL 18: constraints](https://www.postgresql.org/docs/18/ddl-constraints.html): composite foreign keys, `RESTRICT` or `CASCADE`, indexing the linking columns
+- [OWASP: authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): deny by default, limits of roles
+- [OWASP: multi-tenant security](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html): isolation in a shared database
