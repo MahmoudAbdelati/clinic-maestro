@@ -11,6 +11,8 @@ I'm a former doctor. In the clinics I worked in, doctors retook the same medical
 ## Docs
 
 - [Product spec](docs/product-spec.md): problem, roles, day flow, user stories, scope
+- [Database](docs/database.md): tables and how they are linked
+- [ADR 0002](docs/adr/0002-multi-tenancy.md): why many clinics share one database, and how they stay separate
 
 ## Wireframes
 
