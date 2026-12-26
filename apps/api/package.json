@@ -19,9 +19,9 @@
   },
   "dependencies": {
     "@clinic/shared": "workspace:*",
-    "@nestjs/common": "^12.7.2",
-    "@nestjs/core": "^12.7.2",
-    "@nestjs/platform-express": "^12.7.2",
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/platform-express": "^12.7.3",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "reflect-metadata": "^0.2.2",
@@ -30,7 +30,7 @@
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
     "@nestjs/schematics": "^12.0.17",
-    "@nestjs/testing": "^12.7.2",
+    "@nestjs/testing": "^12.7.3",
     "@types/express": "^5.0.0",
     "@types/node": "^26",
     "@types/supertest": "^7.0.0",
