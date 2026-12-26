@@ -26,6 +26,12 @@ updates:
       # Major updates stay one PR each: they can break things and need reading.
       minor-and-patch:
         update-types: [minor, patch]
+    # Stay on TypeScript 6 in apps/api and apps/web: the Nest CLI depends on ~6.0 and its
+    # build fails on 7.0. Minor and patch updates still arrive.
+    # Remove this once the Nest CLI supports TypeScript 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions in .github/workflows. Our actions are pinned by commit SHA;
   # Dependabot moves the SHA and the "# vX.Y.Z" comment together.
