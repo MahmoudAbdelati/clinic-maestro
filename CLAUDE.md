@@ -13,7 +13,7 @@ Multi-tenant clinic platform (Next.js + NestJS, Turborepo + pnpm, PostgreSQL + P
 
 1. GitHub issue with acceptance criteria, on the Projects board, then a branch.
 2. Build database, API, tests, then UI. Include unit, API and security tests (permissions, clinic isolation).
-3. PR with template and checklist, CI green, then an **independent** `/code-review` in a fresh session.
+3. PR with template and checklist, CI green, then an **independent** review by a fresh subagent that gets only the PR and the project rules.
 4. Squash merge after the owner's approval, deploy, check the live app.
 
 - Conventional commits, small commits, protected `main` (PR and CI required, 0 approvals), tags and semver releases, CHANGELOG. Big decisions go in `docs/adr/`.
