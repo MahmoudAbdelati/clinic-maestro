@@ -169,7 +169,7 @@ describe("multi-tenant schema (e2e)", () => {
       expect(error).toMatch(/\bmemberships_user_id_organization_id_key\b/);
     });
 
-    // Staff who come back get their old membership reactivated, not a second one.
+    // The app must reactivate the old membership of staff who come back (not built yet).
     it("T16: a disabled member can't be added to the same clinic again", async () => {
       const nile = await createClinic("Doctor");
       const owner = await prisma.role.create({
