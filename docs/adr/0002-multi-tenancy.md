@@ -35,7 +35,7 @@ Clinics also name and shape their own roles, so the code must check **permission
 | One very busy clinic        | Can slow down the others                                     | Usually affects only itself                      |
 | Restoring one clinic        | Restore to a separate place, then copy only that clinic back | Restore that clinic's database                   |
 
-**Why shared:** one person works in several clinics with one login, and one developer maintains everything. Hosting price is not a strong reason: Neon recommends a project per customer, and its Free plan allows 100 projects (checked 2026-12-28).
+**Why shared:** one person works in several clinics with one login, and one developer maintains everything. Hosting price is not a strong reason at our size: Neon's Free plan allows 100 projects (checked 2026-12-28). Neon prefers a project per customer when possible, but says a shared schema can be a good start for a new app.
 
 **When to change our mind:** a clinic that must have its own database by law or contract, needs its own backup rules, or is big enough to slow down the others. Both can live together: most clinics shared, a special one separate.
 
