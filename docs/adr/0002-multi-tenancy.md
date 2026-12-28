@@ -25,6 +25,22 @@ Clinics also name and shape their own roles, so the code must check **permission
 
 ## Options considered
 
+### One shared database, or one per clinic?
+
+|                             | **One shared database (chosen)**                             | One database per clinic                          |
+| --------------------------- | ------------------------------------------------------------ | ------------------------------------------------ |
+| Schema updates and backups  | Done once                                                    | Done for every clinic, so they must be automated |
+| A person in several clinics | One login, one `User` row                                    | Needs an extra shared database for logins        |
+| A query forgets the clinic  | Can show every clinic's data                                 | The mistake stays inside one clinic              |
+| One very busy clinic        | Can slow down the others                                     | Usually affects only itself                      |
+| Restoring one clinic        | Restore to a separate place, then copy only that clinic back | Restore that clinic's database                   |
+
+**Why shared:** one person works in several clinics with one login, and one developer maintains everything. Hosting price is not a strong reason at our size: Neon's Free plan allows 100 projects (checked 2026-12-28). Neon prefers a project per customer when possible, but says a shared schema can be a good start for a new app.
+
+**When to change our mind:** a clinic that must have its own database by law or contract, needs its own backup rules, or is big enough to slow down the others. Both can live together: most clinics shared, a special one separate.
+
+### How to store roles
+
 | Option                                                               | Why not                                                                                       |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | A. A fixed `role` value on `Membership`                              | Clinics can't make their own roles, and changing it later needs a data migration              |
@@ -34,6 +50,7 @@ Clinics also name and shape their own roles, so the code must check **permission
 
 ## What we lose
 
+- **Weaker separation than one database per clinic.** Clinics are kept apart by rules and code, so one mistake can affect all of them.
 - **Combined roles need care.** A new permission for "Doctor" must also be added to "Owner-doctor". If mixed jobs turn out to be common, we can add a membership-role table and copy the existing roles into it.
 - **Wrong links are blocked, wrong reading is not.** A query that forgets `organizationId` still returns every clinic's rows. That is issue #18, which also decides when to add Row-Level Security (PostgreSQL itself hides other clinics' rows).
 - **`RolePermission` accepts any text as a permission.** The list of valid names comes with #12.
@@ -48,3 +65,5 @@ Clinics also name and shape their own roles, so the code must check **permission
 - [PostgreSQL 18: constraints](https://www.postgresql.org/docs/18/ddl-constraints.html): composite foreign keys, `RESTRICT` or `CASCADE`, indexing the linking columns
 - [OWASP: authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): deny by default, limits of roles
 - [OWASP: multi-tenant security](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html): isolation in a shared database
+- [Microsoft: storage and data in multitenant solutions](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data): shared or separate databases, restoring one tenant, busy tenants
+- [Neon: multitenancy](https://neon.com/docs/guides/multitenancy) and [plans](https://neon.com/docs/introduction/plans): a project per customer, Free plan limits

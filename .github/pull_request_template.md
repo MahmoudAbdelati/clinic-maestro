@@ -18,7 +18,7 @@ Closes #
 - [ ] PR title follows conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`)
 - [ ] Small and focused: one issue, one idea
 - [ ] Self-reviewed the diff (no debug logs, no commented-out code)
-- [ ] Independent review done (`/code-review` in a fresh session) and its findings handled
+- [ ] Independent review done (a fresh subagent that gets only the PR and the project rules) and its findings handled
 
 ### Tests
 
