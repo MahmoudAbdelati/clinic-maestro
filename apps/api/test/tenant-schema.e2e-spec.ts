@@ -169,6 +169,24 @@ describe("multi-tenant schema (e2e)", () => {
       expect(error).toMatch(/\bmemberships_user_id_organization_id_key\b/);
     });
 
+    // The app must reactivate the old membership of staff who come back (not built yet).
+    it("T16: a disabled member can't be added to the same clinic again", async () => {
+      const nile = await createClinic("Doctor");
+      const owner = await prisma.role.create({
+        data: { organizationId: nile.organizationId, name: "Owner" },
+      });
+      const user = await createUser();
+      await prisma.membership.create({
+        data: { ...nile, userId: user.id, status: "DISABLED" },
+      });
+      const error = await refusal(
+        prisma.membership.create({
+          data: { ...nile, roleId: owner.id, userId: user.id },
+        }),
+      );
+      expect(error).toMatch(/\bmemberships_user_id_organization_id_key\b/);
+    });
+
     // Two "Doctor" roles in one clinic would confuse the owner.
     it("T7: a clinic can't have two roles with the same name", async () => {
       const nile = await createClinic("Doctor");
