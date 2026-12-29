@@ -18,6 +18,7 @@ Small outpatient clinics in Egypt run on paper files, a notebook and WhatsApp. S
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Receptionist (the "maestro")** | Runs the day: bookings, check-in, waiting queue, payments. Needs one screen that shows the whole day.                             |
 | **Nurse**                        | Takes vitals quickly and gets them to the doctor before the visit.                                                                |
+| **Nurse-receptionist**           | Does both jobs in one role, which is common in small clinics, and covers reception when the receptionist is away.                 |
 | **Doctor**                       | Sees everything about the patient in one place, documents the visit, prints a clear prescription.                                 |
 | **Owner / admin**                | Sets up the clinic and staff, controls who can do what, sees revenue and the daily cash report. Often the owner is also a doctor. |
 

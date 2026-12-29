@@ -18,6 +18,7 @@ erDiagram
         uuid id PK
         text email UK "always lowercase"
         text name
+        text password_hash "empty = no password set yet"
     }
     ROLE {
         uuid id PK
@@ -27,7 +28,7 @@ erDiagram
     ROLE_PERMISSION {
         uuid organization_id PK, FK
         uuid role_id PK, FK
-        text permission PK
+        text permission PK "only names from the shared list"
     }
     MEMBERSHIP {
         uuid id PK
@@ -37,6 +38,8 @@ erDiagram
         enum status "ACTIVE or DISABLED"
     }
 ```
+
+Every clinic gets the same fixed roles. Which role may do what is in [`permissions.ts`](../packages/shared/src/permissions.ts).
 
 Every table except `ROLE_PERMISSION` also has `created_at` and `updated_at`.
 

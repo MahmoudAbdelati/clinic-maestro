@@ -11,7 +11,9 @@ An ADR (architecture decision record) is a short note about one big decision: wh
 
 Clinic Maestro serves many clinics. One person can work in several of them, with a different role in each: owner of one clinic, only a doctor in another. No clinic may ever see or use another clinic's data.
 
-Clinics also name and shape their own roles, so the code must check **permissions** (`patients.view`), never role names ("Doctor").
+The code must check **permissions** (`patients.view`), never role names ("Doctor"), so that adding or changing a role doesn't mean changing every check. In v1 every clinic gets the same fixed roles and can't edit them. The roles are still saved per clinic, so clinics could shape their own later.
+
+_Updated 2026-12-29 ([#12](https://github.com/MahmoudAbdelati/clinic-maestro/issues/12)): this section used to say that clinics shape their own roles._
 
 ## Decision
 
@@ -53,7 +55,7 @@ Clinics also name and shape their own roles, so the code must check **permission
 - **Weaker separation than one database per clinic.** Clinics are kept apart by rules and code, so one mistake can affect all of them.
 - **Combined roles need care.** A new permission for "Doctor" must also be added to "Owner-doctor". If mixed jobs turn out to be common, we can add a membership-role table and copy the existing roles into it.
 - **Wrong links are blocked, wrong reading is not.** A query that forgets `organizationId` still returns every clinic's rows. That is issue #18, which also decides when to add Row-Level Security (PostgreSQL itself hides other clinics' rows).
-- **`RolePermission` accepts any text as a permission.** The list of valid names comes with #12.
+- **A new permission needs a migration**, because the database checks the names too (since #12). The migration must also update the roles of existing clinics.
 - **Really deleting a clinic takes several steps**, on purpose.
 
 ## How it is tested
