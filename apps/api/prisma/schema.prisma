@@ -41,20 +41,24 @@ model Organization {
 
 // One person with one login for all their clinics. Not clinic-owned, so no organizationId.
 model User {
-  id        String   @id @default(uuid(7)) @db.Uuid
+  id           String   @id @default(uuid(7)) @db.Uuid
   // Always lowercase. The database checks it with users_email_lowercase, a CHECK rule
   // written by hand in the migration, because Prisma's schema can't describe CHECKs.
-  email     String   @unique
-  name      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  email        String   @unique
+  name         String
+  // argon2id hash, never the password itself. Empty = this person hasn't set a password
+  // yet, so they can't log in.
+  passwordHash String?  @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   memberships Membership[]
 
   @@map("users")
 }
 
-// One role in one clinic, e.g. "Doctor" in Nile clinic. Each clinic has its own roles.
+// One role in one clinic, e.g. "Doctor" in Nile clinic. Each clinic has its own rows, but in
+// v1 every clinic gets the same fixed roles (src/roles/sync-fixed-roles.ts).
 model Role {
   id             String   @id @default(uuid(7)) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
@@ -73,7 +77,9 @@ model Role {
   @@map("roles")
 }
 
-// One permission given to one role. The list of valid names will live in packages/shared (#12).
+// One permission given to one role. The valid names are PERMISSIONS in packages/shared. The
+// database checks them too, with role_permissions_permission_known (a CHECK rule written by
+// hand in the migration), so a new name needs a migration.
 model RolePermission {
   organizationId String @map("organization_id") @db.Uuid
   roleId         String @map("role_id") @db.Uuid
