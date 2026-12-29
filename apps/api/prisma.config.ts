@@ -17,6 +17,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // Runs only when asked: "prisma db seed". tsx runs TypeScript directly.
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     // env() stops with a clear error if DATABASE_URL is missing (fail fast).
