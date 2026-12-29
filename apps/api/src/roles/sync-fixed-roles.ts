@@ -3,8 +3,11 @@ import type { Prisma } from "../generated/prisma/client.js";
 
 /**
  * Gives one clinic the fixed roles, each with exactly the permissions from @clinic/shared.
- * Safe to run again: it adds what is missing, removes what shouldn't be there, and keeps
- * the role rows, because staff memberships point at them.
+ * Safe to run again: it adds missing permissions, removes extra ones, and keeps the role
+ * rows, because staff memberships point at them.
+ *
+ * It only touches the roles in FIXED_ROLES. If one is ever renamed or removed there, the old
+ * row stays, with its permissions and members: move them in a migration.
  *
  * Takes a transaction, so a clinic never ends up with half of its roles.
  */

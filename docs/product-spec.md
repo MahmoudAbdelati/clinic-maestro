@@ -28,7 +28,7 @@ Patients do **not** log in to v1.0. Staff use the app for them.
 
 1. **Setup (one time):** the owner creates the clinic, invites staff with a role, and sets each doctor's weekly hours and slot length.
 2. **Booking:** the receptionist finds a free slot and books the patient (new or existing). The system blocks double bookings.
-3. **Arrival:** the receptionist checks the patient in, and the patient joins the doctor's waiting queue. A patient in poor condition is marked **urgent** and moves to the top.
+3. **Arrival:** the receptionist checks the patient in, and the patient joins the doctor's waiting queue. A nurse or doctor marks a patient in poor condition as **urgent**, and the patient moves to the top.
 4. **Vitals:** while the patient waits, the nurse records vitals. The queue shows "vitals done ✓".
 5. **Visit:** the doctor calls the next patient and sees the medical history, past visits and today's vitals (abnormal values flagged). The doctor writes the visit note, the prescription and the follow-up plan, then **signs** the visit, which locks it.
 6. **Print:** the prescription prints with the clinic header, in Arabic or English.
@@ -42,12 +42,13 @@ Patients do **not** log in to v1.0. Staff use the app for them.
 - As a receptionist, I want to see every doctor's appointments for today on one screen, coloured by status, so that I can run the waiting room.
 - As a receptionist, I want to search patients by name or phone (Arabic or English), so that I find a returning patient in seconds.
 - As a receptionist, I want the system to refuse a booking in a slot that is already taken, so that two patients never arrive for the same slot.
-- As a receptionist, I want to check a patient in and mark them urgent if needed, so that the doctor sees the right patient next.
+- As a receptionist, I want to check a patient in, so that they join the right doctor's waiting queue.
 - As a receptionist, I want to take full or partial payments and print a receipt, so that billing is accurate and the patient has proof.
 
 **Nurse**
 
 - As a nurse, I want to see the patients waiting for vitals, so that I know who is next.
+- As a nurse, I want to mark a patient urgent, so that the doctor sees them first.
 - As a nurse, I want to record BP, pulse, temperature, SpO₂, weight, height and glucose, with out-of-range values rejected or flagged, so that the doctor gets correct readings.
 
 **Doctor**

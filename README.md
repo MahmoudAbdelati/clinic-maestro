@@ -52,7 +52,14 @@ pnpm --filter @clinic/api db:deploy   # create the tables from the committed mig
 pnpm dev                      # web on :3000, api on :4000
 ```
 
-Want fake clinics and staff to work with? Add a line `SEED_PASSWORD=` with a made-up password (12 characters or more) to `.env`, then run `pnpm --filter @clinic/api db:seed`. It is the password of every demo user, and running it again creates no duplicates.
+Want fake clinics and staff to work with? Add a line `SEED_PASSWORD=` with a made-up password (12 characters or more) to `.env`, then run:
+
+```bash
+pnpm build                            # the seed uses built files
+pnpm --filter @clinic/api db:seed     # safe to run again: no duplicates
+```
+
+Every new demo user gets this password. Users that already exist keep their old one, even if you change `SEED_PASSWORD`.
 
 Check it: `http://localhost:4000/health` (the API is running) and `http://localhost:4000/health/db` (it can reach the database).
 
