@@ -107,6 +107,13 @@ jobs:
       - name: Apply migrations to the CI database
         run: pnpm --filter @clinic/api db:deploy
 
+      # Proves the real seed command works; the e2e tests call its function directly.
+      - name: Seed the CI database
+        run: pnpm --filter @clinic/api db:seed
+        env:
+          # Not a secret: these fake users live only inside this CI run.
+          SEED_PASSWORD: ci-only-not-secret
+
       # API end-to-end tests (Supertest). Permission and clinic-isolation tests will live here.
       - name: API e2e tests
         run: pnpm --filter @clinic/api test:e2e
