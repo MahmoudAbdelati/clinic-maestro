@@ -43,7 +43,10 @@ export const DEMO_STAFF: readonly DemoStaff[] = [
 export async function seedDemo(prisma: PrismaClient, password: string | undefined): Promise<void> {
   // Checked before any write. The value itself never goes into the message.
   if (!password || password.length < MIN_PASSWORD_LENGTH) {
-    throw new Error(`SEED_PASSWORD must be set, with at least ${MIN_PASSWORD_LENGTH} characters`);
+    throw new Error(
+      `SEED_PASSWORD must be set, with at least ${MIN_PASSWORD_LENGTH} characters. ` +
+        "If it contains #, put it in double quotes in .env: everything after an unquoted # is ignored.",
+    );
   }
   const passwordHash = await hashPassword(password);
 

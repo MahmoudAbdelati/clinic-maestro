@@ -101,6 +101,8 @@ describe("demo seed (e2e)", () => {
     const error: unknown = await seedDemo(prisma, password).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(Error);
     expect(String(error)).toMatch(/SEED_PASSWORD must be set/);
+    // A long password can still arrive short: .env cuts it at an unquoted #.
+    expect(String(error)).toMatch(/double quotes/);
     if (password) expect(String(error)).not.toContain(password);
     expect((await readDemo()).users).toEqual([]);
   });

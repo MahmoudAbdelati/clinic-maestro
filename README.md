@@ -52,7 +52,7 @@ pnpm --filter @clinic/api db:deploy   # create the tables from the committed mig
 pnpm dev                      # web on :3000, api on :4000
 ```
 
-Want fake clinics and staff to work with? Add a line `SEED_PASSWORD=` with a made-up password (12 characters or more) to `.env`, then run:
+Want fake clinics and staff to work with? Add a line `SEED_PASSWORD=` with a made-up password (12 characters or more) to `.env`. If it contains `#`, put it in double quotes, because `.env` ignores everything after an unquoted `#`. Then run:
 
 ```bash
 pnpm build                            # the seed uses built files
