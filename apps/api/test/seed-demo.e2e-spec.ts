@@ -92,6 +92,13 @@ describe("demo seed (e2e)", () => {
     }
   });
 
+  // Equal hashes would show anyone who reads the table that these people share a password.
+  it("T14 (security): demo users never share a hash, even with the same password", async () => {
+    await seedDemo(prisma, PASSWORD);
+    const { users } = await readDemo();
+    expect(new Set(users.map((user) => user.passwordHash)).size).toBe(DEMO_STAFF.length);
+  });
+
   // Also checks that nothing was written and that the message doesn't repeat the password.
   it.each([
     ["missing", undefined],

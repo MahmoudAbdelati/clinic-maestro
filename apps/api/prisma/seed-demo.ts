@@ -48,7 +48,11 @@ export async function seedDemo(prisma: PrismaClient, password: string | undefine
         "If it contains #, put it in double quotes in .env: everything after an unquoted # is ignored.",
     );
   }
-  const passwordHash = await hashPassword(password);
+  // One hash per person: each gets its own salt, so the table doesn't show who shares a
+  // password. Done before the transaction, because hashing is slow on purpose.
+  const staff = await Promise.all(
+    DEMO_STAFF.map(async (person) => ({ ...person, passwordHash: await hashPassword(password) })),
+  );
 
   // All or nothing: a crash halfway leaves the database as it was.
   await prisma.$transaction(
@@ -58,7 +62,7 @@ export async function seedDemo(prisma: PrismaClient, password: string | undefine
         await syncFixedRoles(tx, clinic.id);
       }
 
-      for (const { email, name, jobs } of DEMO_STAFF) {
+      for (const { email, name, jobs, passwordHash } of staff) {
         const user = await tx.user.upsert({
           where: { email },
           create: { email, name, passwordHash },
