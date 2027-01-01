@@ -20,9 +20,9 @@
   },
   "dependencies": {
     "@clinic/shared": "workspace:*",
-    "@nestjs/common": "^12.7.3",
-    "@nestjs/core": "^12.7.3",
-    "@nestjs/platform-express": "^12.7.3",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "argon2": "^0.45.3",
@@ -30,9 +30,9 @@
     "rxjs": "^7.8.1"
   },
   "devDependencies": {
-    "@nestjs/cli": "^12.0.0",
-    "@nestjs/schematics": "^12.0.17",
-    "@nestjs/testing": "^12.7.3",
+    "@nestjs/cli": "^12.1.0",
+    "@nestjs/schematics": "^12.1.0",
+    "@nestjs/testing": "^12.7.6",
     "@types/express": "^5.0.0",
     "@types/node": "^26",
     "@types/supertest": "^7.0.0",
@@ -42,7 +42,7 @@
     "supertest": "^7.0.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
