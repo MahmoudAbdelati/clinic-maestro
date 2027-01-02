@@ -71,6 +71,20 @@ describe("fixed roles", () => {
   it("T3 (security): only Owner and Owner-doctor can manage staff", () => {
     expect(rolesWith("staff.manage").toSorted()).toEqual([O, OD].toSorted());
   });
+
+  // Changing something you can't see makes no sense. T1 would miss this mistake if the
+  // approved table had it too.
+  it.each([
+    ["visits.write", "visits.view"],
+    ["vitals.record", "vitals.view"],
+    ["medicalSummary.edit", "medicalSummary.view"],
+    ["patients.edit", "patients.view"],
+  ] as const)("T15: every role with %s also has %s", (change, view) => {
+    const rolesThatChange = rolesWith(change);
+    // Without this, a permission that no role has would pass without checking anything.
+    expect(rolesThatChange).not.toEqual([]);
+    expect(rolesWith(view)).toEqual(expect.arrayContaining(rolesThatChange));
+  });
 });
 
 describe("permissionSchema", () => {
