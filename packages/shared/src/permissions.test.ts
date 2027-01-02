@@ -79,6 +79,7 @@ describe("fixed roles", () => {
     ["vitals.record", "vitals.view"],
     ["medicalSummary.edit", "medicalSummary.view"],
     ["patients.edit", "patients.view"],
+    ["queue.markUrgent", "queue.view"],
   ] as const)("T15: every role with %s also has %s", (change, view) => {
     const rolesThatChange = rolesWith(change);
     // Without this, a permission that no role has would pass without checking anything.
